@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../app/routes.dart';
 import '../../providers/app_data_provider.dart';
+import '../../providers/auth_provider.dart';
 import '../../services/tutorial_service.dart';
 import '../../utils/constants.dart';
 import '../../utils/formatters.dart';
@@ -27,6 +28,14 @@ class _HomeScreenState extends State<HomeScreen>
   late Animation<double> _headerFade;
   late Animation<Offset> _headerSlide;
 
+  String getGreeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 11) return 'Selamat Pagi';
+    if (hour < 15) return 'Selamat Siang';
+    if (hour < 18) return 'Selamat Sore';
+    return 'Selamat Malam';
+  }
+
   @override
   void initState() {
     super.initState();
@@ -34,18 +43,15 @@ class _HomeScreenState extends State<HomeScreen>
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-
     _headerFade = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _headerController, curve: Curves.easeOut),
     );
-
     _headerSlide = Tween<Offset>(
       begin: const Offset(0, -0.1),
       end: Offset.zero,
     ).animate(
       CurvedAnimation(parent: _headerController, curve: Curves.easeOutCubic),
     );
-
     _headerController.forward();
     _checkTutorial();
   }
@@ -53,7 +59,6 @@ class _HomeScreenState extends State<HomeScreen>
   Future<void> _checkTutorial() async {
     final seen = await TutorialService.hasSeenTutorial();
     if (!seen && mounted) {
-      // Small delay so the screen loads first
       await Future.delayed(const Duration(milliseconds: 600));
       if (mounted) setState(() => _showTutorial = true);
     }
@@ -84,7 +89,6 @@ class _HomeScreenState extends State<HomeScreen>
           appBar: AppBar(
             title: const Text('Dashboard'),
             actions: [
-              // Tutorial hint button
               IconButton(
                 onPressed: () => setState(() => _showTutorial = true),
                 icon: const Icon(Icons.help_outline_rounded),
@@ -97,7 +101,72 @@ class _HomeScreenState extends State<HomeScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Animated header banner
+                // ── Sapaan user ──
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.12),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      // Avatar icon kiri
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Icon(
+                          Icons.person_rounded,
+                          color: Colors.white,
+                          size: 26,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      // Teks sapaan
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${getGreeting()} 👋',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
+                                    color: AppColors.mutedText,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                            ),
+                            Text(
+                              context.watch<AuthProvider>().currentUsername ??
+                                  'Pengguna',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.3,
+                                  ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // ── Animated header banner ──
                 FadeTransition(
                   opacity: _headerFade,
                   child: SlideTransition(
@@ -128,7 +197,6 @@ class _HomeScreenState extends State<HomeScreen>
                       ),
                       child: Stack(
                         children: [
-                          // Decorative circles
                           Positioned(
                             right: -20,
                             top: -20,
@@ -189,7 +257,8 @@ class _HomeScreenState extends State<HomeScreen>
                                     .textTheme
                                     .bodyMedium
                                     ?.copyWith(
-                                      color: Colors.white.withValues(alpha: 0.85),
+                                      color:
+                                          Colors.white.withValues(alpha: 0.5),
                                     ),
                               ),
                             ],
@@ -201,11 +270,11 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
                 const SizedBox(height: AppSpacing.sectionGap),
 
-                // Staggered summary cards
+                // ── Summary cards ──
                 LayoutBuilder(
                   builder: (context, constraints) {
                     final width = constraints.maxWidth;
-                    final childAspectRatio = width < 340 ? 0.95 : 1.12;
+                    final childAspectRatio = width < 340 ? 1.1 : 1.25;
                     return GridView.count(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
@@ -234,7 +303,8 @@ class _HomeScreenState extends State<HomeScreen>
                         ),
                         SummaryCard(
                           title: 'Saldo Kas',
-                          value: AppFormatters.currency(financialSummary.balance),
+                          value:
+                              AppFormatters.currency(financialSummary.balance),
                           icon: Icons.account_balance_wallet_rounded,
                           animationDelay: 240,
                         ),
@@ -244,6 +314,7 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
                 const SizedBox(height: 24),
 
+                // ── Aksi cepat ──
                 Text(
                   'Aksi cepat',
                   style: Theme.of(context).textTheme.titleLarge,
@@ -265,7 +336,8 @@ class _HomeScreenState extends State<HomeScreen>
                 const SizedBox(height: 12),
                 QuickActionTile(
                   label: 'Lihat Keuangan',
-                  subtitle: 'Pantau pemasukan, pengeluaran, hutang, dan export PDF',
+                  subtitle:
+                      'Pantau pemasukan, pengeluaran, hutang, dan export PDF',
                   icon: Icons.account_balance_wallet_rounded,
                   onTap: () => AppRoutes.push(context, AppRoutes.finance),
                 ),
@@ -279,6 +351,7 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
                 const SizedBox(height: 24),
 
+                // ── Transaksi terbaru ──
                 Row(
                   children: [
                     Expanded(
@@ -288,8 +361,8 @@ class _HomeScreenState extends State<HomeScreen>
                       ),
                     ),
                     TextButton(
-                      onPressed: () =>
-                          AppRoutes.push(context, AppRoutes.shell, arguments: 1),
+                      onPressed: () => AppRoutes.push(context, AppRoutes.shell,
+                          arguments: 1),
                       child: const Text('Lihat semua'),
                     ),
                   ],
@@ -312,9 +385,7 @@ class _HomeScreenState extends State<HomeScreen>
                           if (index.isOdd) {
                             return const Divider(height: 1);
                           }
-
-                          final item =
-                              provider.recentTransactions[index ~/ 2];
+                          final item = provider.recentTransactions[index ~/ 2];
                           final isInvoice = item['type'] == 'Invoice';
                           return ListTile(
                             onTap: () {
@@ -380,9 +451,8 @@ class _HomeScreenState extends State<HomeScreen>
           ),
         ),
 
-        // Tutorial overlay (shown on top of everything)
-        if (_showTutorial)
-          TutorialOverlay(onDone: _onTutorialDone),
+        // Tutorial overlay
+        if (_showTutorial) TutorialOverlay(onDone: _onTutorialDone),
       ],
     );
   }

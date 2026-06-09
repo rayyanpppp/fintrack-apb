@@ -157,7 +157,8 @@ class AppDataProvider extends ChangeNotifier {
   List<Bon> get bons => List.unmodifiable(_bons);
   List<Hutang> get hutangs => List.unmodifiable(_hutangs);
   List<HutangUsaha> get hutangUsahas => List.unmodifiable(_hutangUsahas);
-  List<FinancialEntry> get financialEntries => List.unmodifiable(_financialEntries);
+  List<FinancialEntry> get financialEntries =>
+      List.unmodifiable(_financialEntries);
   BusinessProfile get businessProfile => _businessProfile;
 
   List<Map<String, dynamic>> get combinedDocumentTransactions {
@@ -209,8 +210,14 @@ class AppDataProvider extends ChangeNotifier {
       },
     );
 
-    final merged = [...invoiceTransactions, ...bonTransactions, ...hutangTransactions, ...hutangUsahaTransactions];
-    merged.sort((a, b) => (b['date'] as DateTime).compareTo(a['date'] as DateTime));
+    final merged = [
+      ...invoiceTransactions,
+      ...bonTransactions,
+      ...hutangTransactions,
+      ...hutangUsahaTransactions
+    ];
+    merged.sort(
+        (a, b) => (b['date'] as DateTime).compareTo(a['date'] as DateTime));
     return merged;
   }
 
@@ -225,7 +232,8 @@ class AppDataProvider extends ChangeNotifier {
             : 'Invoice belum lunas dan dihitung sebagai hutang/piutang pelanggan.',
         amount: invoice.total,
         date: invoice.date,
-        type: isPaid ? FinancialEntryType.income : FinancialEntryType.receivable,
+        type:
+            isPaid ? FinancialEntryType.income : FinancialEntryType.receivable,
         sourceLabel: 'Invoice',
         sourceId: invoice.id,
       );
@@ -241,7 +249,8 @@ class AppDataProvider extends ChangeNotifier {
             : 'Bon belum lunas dan dihitung sebagai hutang/piutang pelanggan.',
         amount: bon.amount,
         date: bon.date,
-        type: isPaid ? FinancialEntryType.income : FinancialEntryType.receivable,
+        type:
+            isPaid ? FinancialEntryType.income : FinancialEntryType.receivable,
         sourceLabel: 'Bon',
         sourceId: bon.id,
       );
@@ -257,7 +266,8 @@ class AppDataProvider extends ChangeNotifier {
             : 'Hutang baru diambil oleh pelanggan.',
         amount: hutang.total,
         date: hutang.date,
-        type: isPaid ? FinancialEntryType.income : FinancialEntryType.receivable,
+        type:
+            isPaid ? FinancialEntryType.income : FinancialEntryType.receivable,
         sourceLabel: 'Hutang',
         sourceId: hutang.id,
       );
@@ -279,7 +289,13 @@ class AppDataProvider extends ChangeNotifier {
       );
     });
 
-    final merged = [...autoFromInvoices, ...autoFromBons, ...autoFromHutangs, ...autoFromHutangUsahas, ..._financialEntries];
+    final merged = [
+      ...autoFromInvoices,
+      ...autoFromBons,
+      ...autoFromHutangs,
+      ...autoFromHutangUsahas,
+      ..._financialEntries
+    ];
     merged.sort((a, b) => b.date.compareTo(a.date));
     return merged;
   }
@@ -328,7 +344,8 @@ class AppDataProvider extends ChangeNotifier {
       _hutangs.where((e) => e.status == TransactionStatus.overdue).length +
       _hutangUsahas.where((e) => e.status == TransactionStatus.overdue).length;
 
-  List<Map<String, dynamic>> get recentTransactions => combinedDocumentTransactions.take(6).toList();
+  List<Map<String, dynamic>> get recentTransactions =>
+      combinedDocumentTransactions.take(6).toList();
 
   // --- FIND HELPERS ---
 
@@ -341,6 +358,12 @@ class AppDataProvider extends ChangeNotifier {
   }
 
   Invoice? findInvoiceById(String id) {
+    print('Mencari invoice: $id');
+
+    for (final invoice in _invoices) {
+      print('Invoice tersedia: ${invoice.id}');
+    }
+
     try {
       return _invoices.firstWhere((element) => element.id == id);
     } catch (_) {
@@ -453,7 +476,8 @@ class AppDataProvider extends ChangeNotifier {
   void markInvoiceAsPaid(String id) {
     final index = _invoices.indexWhere((element) => element.id == id);
     if (index != -1) {
-      _invoices[index] = _invoices[index].copyWith(status: TransactionStatus.paid);
+      _invoices[index] =
+          _invoices[index].copyWith(status: TransactionStatus.paid);
       storageService.saveInvoices(_invoices);
       firebaseService.saveInvoice(_invoices[index]);
       notifyListeners();
@@ -525,7 +549,8 @@ class AppDataProvider extends ChangeNotifier {
   void markHutangAsPaid(String id) {
     final index = _hutangs.indexWhere((element) => element.id == id);
     if (index != -1) {
-      _hutangs[index] = _hutangs[index].copyWith(status: TransactionStatus.paid);
+      _hutangs[index] =
+          _hutangs[index].copyWith(status: TransactionStatus.paid);
       storageService.saveHutangs(_hutangs);
       firebaseService.saveHutang(_hutangs[index]);
       notifyListeners();
@@ -542,7 +567,8 @@ class AppDataProvider extends ChangeNotifier {
   }
 
   void updateHutangUsaha(HutangUsaha hutangUsaha) {
-    final index = _hutangUsahas.indexWhere((element) => element.id == hutangUsaha.id);
+    final index =
+        _hutangUsahas.indexWhere((element) => element.id == hutangUsaha.id);
     if (index != -1) {
       _hutangUsahas[index] = hutangUsaha;
       storageService.saveHutangUsahas(_hutangUsahas);
@@ -561,7 +587,8 @@ class AppDataProvider extends ChangeNotifier {
   void markHutangUsahaAsPaid(String id) {
     final index = _hutangUsahas.indexWhere((element) => element.id == id);
     if (index != -1) {
-      _hutangUsahas[index] = _hutangUsahas[index].copyWith(status: TransactionStatus.paid);
+      _hutangUsahas[index] =
+          _hutangUsahas[index].copyWith(status: TransactionStatus.paid);
       storageService.saveHutangUsahas(_hutangUsahas);
       firebaseService.saveHutangUsaha(_hutangUsahas[index]);
       notifyListeners();
@@ -578,7 +605,8 @@ class AppDataProvider extends ChangeNotifier {
   }
 
   void updateFinancialEntry(FinancialEntry entry) {
-    final index = _financialEntries.indexWhere((element) => element.id == entry.id);
+    final index =
+        _financialEntries.indexWhere((element) => element.id == entry.id);
     if (index != -1) {
       _financialEntries[index] = entry;
       storageService.saveFinancialEntries(_financialEntries);
@@ -649,7 +677,8 @@ class AppDataProvider extends ChangeNotifier {
     }
   }
 
-  String generateLineId(int index) => 'IL${DateTime.now().millisecondsSinceEpoch}$index';
+  String generateLineId(int index) =>
+      'IL${DateTime.now().millisecondsSinceEpoch}$index';
 
   String generateBonId() {
     int nextNum = _bons.length + 1;

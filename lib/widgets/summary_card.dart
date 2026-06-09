@@ -79,7 +79,7 @@ class _SummaryCardState extends State<SummaryCard>
               boxShadow: AppShadows.softFloat,
             ),
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -100,18 +100,20 @@ class _SummaryCardState extends State<SummaryCard>
                         width: 1.5,
                       ),
                     ),
-                    child: Icon(widget.icon, color: colorScheme.primary, size: 26),
+                    child:
+                        Icon(widget.icon, color: colorScheme.primary, size: 26),
                   ),
-                  const Expanded(child: SizedBox(height: 8)),
+                  const SizedBox(height: 10),
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(
                       widget.value,
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.5,
-                          ),
+                      style:
+                          Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.5,
+                              ),
                     ),
                   ),
                   const SizedBox(height: 4),

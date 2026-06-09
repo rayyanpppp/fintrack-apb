@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.catatan_invoice_bon_frontend"
+    namespace = "com.example.pratikum_apb123"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -21,7 +21,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.catatan_invoice_bon_frontend"
+        applicationId = "com.example.pratikum_apb123"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

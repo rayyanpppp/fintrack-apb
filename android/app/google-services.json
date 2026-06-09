@@ -1,21 +1,22 @@
 {
   "project_info": {
-    "project_number": "874790336572",
-    "project_id": "fintrack-invoice",
-    "storage_bucket": "fintrack-invoice.firebasestorage.app"
+    "project_number": "197431300738",
+    "firebase_url": "https://pratikum-apb-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "pratikum-apb",
+    "storage_bucket": "pratikum-apb.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:874790336572:android:362f3c577791a410b36b39",
+        "mobilesdk_app_id": "1:197431300738:android:5c1834e30c92d788a39a9b",
         "android_client_info": {
-          "package_name": "com.app.fintrack"
+          "package_name": "com.example.pratikum_apb123"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDXp-ri_m2Q5x0I2OWrwPw8_Qx2Wq70QQo"
+          "current_key": "AIzaSyBTBlrgqPX8fnTOUTzBTdWjy8LPrANnw18"
         }
       ],
       "services": {

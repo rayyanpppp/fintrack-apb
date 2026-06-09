@@ -20,6 +20,10 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
+// Tambahkan ini:
+  print("🔥 Firebase Project: ${Firebase.app().options.projectId}");
+  print("🔥 Firebase AppId: ${Firebase.app().options.appId}");
+
   final storageService = await StorageService.init();
   final firebaseService = FirebaseService();
 

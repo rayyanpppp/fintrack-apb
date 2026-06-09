@@ -149,7 +149,8 @@ class InvoiceDetailScreen extends StatelessWidget {
                             ),
                             Text(
                               AppFormatters.currency(item.subtotal),
-                              style: const TextStyle(fontWeight: FontWeight.w800),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w800),
                             ),
                           ],
                         ),
@@ -186,7 +187,8 @@ class InvoiceDetailScreen extends StatelessWidget {
               const SizedBox(height: 16),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(18),
                   color: AppColors.primary.withValues(alpha: 0.07),
@@ -226,7 +228,9 @@ class InvoiceDetailScreen extends StatelessWidget {
                 child: ElevatedButton.icon(
                   onPressed: () {
                     HapticFeedback.mediumImpact();
-                    context.read<AppDataProvider>().markInvoiceAsPaid(invoice.id);
+                    context
+                        .read<AppDataProvider>()
+                        .markInvoiceAsPaid(invoice.id);
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Invoice ditandai lunas')),
                     );

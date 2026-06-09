@@ -14,13 +14,14 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
+  final _identifierController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscureText = true;
 
   @override
+  @override
   void dispose() {
-    _emailController.dispose();
+    _identifierController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -31,9 +32,9 @@ class _LoginScreenState extends State<LoginScreen> {
     context.read<AuthProvider>().clearError();
 
     final success = await context.read<AuthProvider>().login(
-      email: _emailController.text,
-      password: _passwordController.text,
-    );
+          identifier: _identifierController.text.trim(),
+          password: _passwordController.text,
+        );
 
     if (!mounted) return;
 
@@ -123,19 +124,15 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               const SizedBox(height: 20),
                               TextFormField(
-                                controller: _emailController,
-                                keyboardType: TextInputType.emailAddress,
+                                controller: _identifierController,
                                 decoration: const InputDecoration(
-                                  labelText: 'Email',
-                                  hintText: 'contoh@email.com',
-                                  prefixIcon: Icon(Icons.email_outlined),
+                                  labelText: 'Username atau Email',
+                                  hintText: 'Masukkan username atau email',
+                                  prefixIcon: Icon(Icons.person_outline),
                                 ),
                                 validator: (value) {
                                   if (value == null || value.trim().isEmpty) {
-                                    return 'Email wajib diisi';
-                                  }
-                                  if (!value.contains('@')) {
-                                    return 'Format email tidak valid';
+                                    return 'Username atau email wajib diisi';
                                   }
                                   return null;
                                 },
@@ -150,7 +147,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                   prefixIcon: const Icon(Icons.lock_outline),
                                   suffixIcon: IconButton(
                                     onPressed: () {
-                                      setState(() => _obscureText = !_obscureText);
+                                      setState(
+                                          () => _obscureText = !_obscureText);
                                     },
                                     icon: Icon(
                                       _obscureText
@@ -184,7 +182,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                       color: Colors.red.withValues(alpha: 0.08),
                                       borderRadius: BorderRadius.circular(10),
                                       border: Border.all(
-                                          color: Colors.red.withValues(alpha: 0.4)),
+                                          color: Colors.red
+                                              .withValues(alpha: 0.4)),
                                     ),
                                     child: Row(
                                       children: [
@@ -195,7 +194,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                           child: Text(
                                             auth.errorMessage!,
                                             style: const TextStyle(
-                                                color: Colors.red, fontSize: 13),
+                                                color: Colors.red,
+                                                fontSize: 13),
                                           ),
                                         ),
                                       ],

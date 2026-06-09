@@ -27,10 +27,7 @@ class _ProfileScreenState extends State<ProfileScreen>
   final _footerController = TextEditingController();
 
   bool _isInitialized = false;
-  bool _isSyncing = false;
   bool _showTutorial = false;
-
-  // Settings toggles
   bool _notifEnabled = false;
 
   late AnimationController _saveButtonController;
@@ -74,7 +71,9 @@ class _ProfileScreenState extends State<ProfileScreen>
   void _save() {
     if (!_formKey.currentState!.validate()) return;
 
-    _saveButtonController.forward().then((_) => _saveButtonController.reverse());
+    _saveButtonController
+        .forward()
+        .then((_) => _saveButtonController.reverse());
     HapticFeedback.mediumImpact();
 
     final profile = BusinessProfile(
@@ -90,30 +89,6 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-  Future<void> _syncNow() async {
-    setState(() => _isSyncing = true);
-    try {
-      await context.read<AppDataProvider>().refreshFromFirebase();
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Data berhasil disinkronisasi dari Firebase!'),
-          backgroundColor: Colors.green,
-        ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Sinkronisasi gagal: $e'),
-          backgroundColor: Colors.red,
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _isSyncing = false);
-    }
-  }
-
   Future<void> _logout() async {
     await context.read<AuthProvider>().logout();
     if (!mounted) return;
@@ -123,7 +98,6 @@ class _ProfileScreenState extends State<ProfileScreen>
   Future<void> _onTutorialToggle(bool value) async {
     HapticFeedback.selectionClick();
     if (value) {
-      // Reset and show tutorial
       await TutorialService.resetTutorial();
       if (mounted) setState(() => _showTutorial = true);
     }
@@ -136,8 +110,6 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Stack(
       children: [
         Scaffold(
@@ -173,18 +145,21 @@ class _ProfileScreenState extends State<ProfileScreen>
                       children: [
                         Text(
                           'Identitas Usaha',
-                          style:
-                              Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w800,
-                                  ),
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                              ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           'Atur nama usaha, alamat, nomor kontak, dan catatan footer invoice di sini.',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: Colors.white.withValues(alpha: 0.82),
-                              ),
+                          style:
+                              Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    color: Colors.white.withValues(alpha: 0.82),
+                                  ),
                         ),
                       ],
                     ),
@@ -260,7 +235,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                   const SizedBox(height: 20),
 
                   // ── Pengaturan Aplikasi ──
-                  const _SectionHeader(title: 'Pengaturan Aplikasi', icon: Icons.tune_rounded),
+                  const _SectionHeader(
+                      title: 'Pengaturan Aplikasi', icon: Icons.tune_rounded),
                   const SizedBox(height: 10),
                   Card(
                     child: Padding(
@@ -276,7 +252,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                             value: context.watch<ThemeProvider>().isDarkMode,
                             onChanged: (isDarkOn) {
                               HapticFeedback.selectionClick();
-                              context.read<ThemeProvider>().toggleTheme(isDarkOn);
+                              context
+                                  .read<ThemeProvider>()
+                                  .toggleTheme(isDarkOn);
                             },
                           ),
                           const Divider(height: 1, indent: 16, endIndent: 16),
@@ -317,113 +295,6 @@ class _ProfileScreenState extends State<ProfileScreen>
                       ),
                     ),
                   ),
-                  const SizedBox(height: 20),
-
-                  // ── Status Firebase Cloud ──
-                  const _SectionHeader(
-                      title: 'Sinkronisasi Cloud', icon: Icons.cloud_rounded),
-                  const SizedBox(height: 10),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.cloud_done, color: Colors.green[600]),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Firebase Cloud (Aktif)',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.bold),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          Consumer<AuthProvider>(
-                            builder: (context, auth, _) {
-                              return Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: Colors.green.withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                      color:
-                                          Colors.green.withValues(alpha: 0.4)),
-                                ),
-                                child: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.account_circle_outlined,
-                                      color: Colors.green,
-                                      size: 20,
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          const Text(
-                                            'Terhubung ke Firebase',
-                                            style: TextStyle(
-                                              color: Colors.green,
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 13,
-                                            ),
-                                          ),
-                                          if (auth.currentEmail != null)
-                                            Text(
-                                              auth.currentEmail!,
-                                              style: TextStyle(
-                                                color: Colors.green[700],
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'Data Anda disimpan secara aman di Firestore dan ter-enkripsi per akun.',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: isDark
-                                  ? AppColors.mutedTextDark
-                                  : Colors.grey,
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          SizedBox(
-                            width: double.infinity,
-                            child: OutlinedButton.icon(
-                              onPressed: _isSyncing ? null : _syncNow,
-                              icon: _isSyncing
-                                  ? const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                          strokeWidth: 2),
-                                    )
-                                  : const Icon(Icons.sync),
-                              label: Text(_isSyncing
-                                  ? 'Mensinkronkan...'
-                                  : 'Sinkronkan dari Cloud'),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
                   const SizedBox(height: 24),
 
                   // ── Tombol simpan ──
@@ -446,8 +317,7 @@ class _ProfileScreenState extends State<ProfileScreen>
         ),
 
         // Tutorial overlay (shown on top)
-        if (_showTutorial)
-          TutorialOverlay(onDone: _onTutorialDone),
+        if (_showTutorial) TutorialOverlay(onDone: _onTutorialDone),
       ],
     );
   }
